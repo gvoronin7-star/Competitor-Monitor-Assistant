@@ -5,6 +5,7 @@
 import base64
 import time
 import logging
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -76,11 +77,17 @@ async def log_requests(request: Request, call_next):
     return response
 
 
-# === События жизненного цикла ===
+# === Эндпоинты ===
 
-@app.on_event("startup")
-async def startup_event():
-    """Событие при запуске сервера"""
+
+# === Lifespan context manager (замена on_event) ===
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Lifespan context manager для управления жизненным циклом приложения"""
+    # Startup
+    logger.info("=" * 60)
+    logger.info("🚀 ЗАПУСК ПРИЛОЖЕНИЯ: Мониторинг конкурентов")
     logger.info("=" * 60)
     logger.info("🟢 СЕРВЕР ЗАПУЩЕН")
     logger.info(f"  Адрес: http://{settings.api_host}:{settings.api_port}")
@@ -88,11 +95,10 @@ async def startup_event():
     logger.info(f"  Модель текста: {settings.openai_model}")
     logger.info(f"  Модель vision: {settings.openai_vision_model}")
     logger.info("=" * 60)
-
-
-@app.on_event("shutdown")
-async def shutdown_event():
-    """Закрытие ресурсов при остановке сервера"""
+    
+    yield
+    
+    # Shutdown
     logger.info("=" * 60)
     logger.info("🔴 ОСТАНОВКА СЕРВЕРА")
     logger.info("  Закрытие Parser сервиса...")
@@ -101,7 +107,15 @@ async def shutdown_event():
     logger.info("=" * 60)
 
 
-# === Эндпоинты ===
+# Инициализация приложения с lifespan
+app = FastAPI(
+    title="Мониторинг конкурентов",
+    description="MVP ассистент для анализа конкурентов с поддержкой текста и изображений",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    lifespan=lifespan
+)
 
 @app.get("/")
 async def root():

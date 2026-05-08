@@ -4,6 +4,7 @@
 import os
 import logging
 import sys
+from pydantic import ConfigDict
 from pydantic_settings import BaseSettings
 from dotenv import load_dotenv
 
@@ -42,6 +43,8 @@ logger = setup_logging()
 class Settings(BaseSettings):
     """Настройки приложения"""
     
+    model_config = ConfigDict(env_file=".env", extra="ignore")
+    
     # ProxyAPI (OpenAI-совместимый)
     proxy_api_key: str = os.getenv("PROXY_API_KEY", "")
     proxy_api_base_url: str = "https://api.proxyapi.ru/openai/v1"
@@ -60,10 +63,6 @@ class Settings(BaseSettings):
     parser_timeout: int = 10
     parser_user_agent: str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
     
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
-
 
 settings = Settings()
 

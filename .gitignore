@@ -1,6 +1,13 @@
 # Python
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
 
 # Virtual env
 .venv/
@@ -11,12 +18,45 @@ env/
 # IDE
 .idea/
 .vscode/
+*.swp
+*.swo
 
-# Builds / binaries
-dist/
-build/
+# Environment variables
+.env
+.env.local
+
+# Logs
+*.log
+server.log
+server_error.log
+logs/
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.hypothesis/
+
+# History and data
+history.json
+data/*.pdf
+data/*.jpg
+data/*.png
+data/*.jpeg
+
+# Builds / binaries (кроме desktop/dist для примера)
 *.exe
+!desktop/dist/
 
 # OS junk
 .DS_Store
 Thumbs.db
+Desktop.ini
+
+# Archive
+.archive/
+
+# Misc
+*.bak
+*.tmp
+*.pyc
